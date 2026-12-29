@@ -8,9 +8,9 @@ use Twig\Environment;
 class RoadbookFactory
 {
     public function __construct(
-        #[Autowire('%app.roadbook_dir%')]
+        #[Autowire(param: 'app.roadbook_dir')]
         private readonly string $roadbookDir,
-        #[Autowire('%app.locales_dir%')]
+        #[Autowire(param: 'app.locales_dir')]
         private readonly string $localesDir,
         private readonly Environment $twig,
     ) {

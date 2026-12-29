@@ -40,19 +40,19 @@ class GeoroadBookController extends AbstractController
         private readonly RoadbookRenderer $renderer,
         private readonly OwnerResolver $ownerResolver,
         private readonly LoggerInterface $appLogger,
-        #[Autowire('%app.locales%')]
+        #[Autowire(param: 'app.locales')]
         private readonly array $locales,
-        #[Autowire('%app.available_sorts%')]
+        #[Autowire(param: 'app.available_sorts')]
         private readonly array $availableSorts,
-        #[Autowire('%app.roadbook_themes%')]
+        #[Autowire(param: 'app.roadbook_themes')]
         private readonly array $themes,
-        #[Autowire('%env(GEOCACHING_ENV)%')]
+        #[Autowire(env: 'GEOCACHING_ENV')]
         private readonly string $geocachingEnvironment,
-        #[Autowire('%app.internal_base_url%')]
+        #[Autowire(param: 'app.internal_base_url')]
         private readonly string $internalBaseUrl,
-        #[Autowire('%app.weasyprint_url%')]
+        #[Autowire(param: 'app.weasyprint_url')]
         private readonly string $weasyprintUrl,
-        #[Autowire('%app.weasyprint_bin%')]
+        #[Autowire(param: 'app.weasyprint_bin')]
         private readonly string $weasyprintBin,
         #[Autowire('%kernel.project_dir%/public')]
         private readonly string $publicDir,
@@ -340,10 +340,10 @@ class GeoroadBookController extends AbstractController
             'margin_left'       => (int) $payload->get('margin_left', 10),
             'header_align'      => in_array($payload->get('header_align'), ['left', 'center', 'right'], true) ? $payload->get('header_align') : 'left',
             'header_text'       => (string) $payload->get('header_text', ''),
-            'header_pagination' => (bool) $payload->get('header_pagination', false),
+            'header_pagination' => $payload->getBoolean('header_pagination'),
             'footer_align'      => in_array($payload->get('footer_align'), ['left', 'center', 'right'], true) ? $payload->get('footer_align') : 'left',
             'footer_text'       => (string) $payload->get('footer_text', ''),
-            'footer_pagination' => (bool) $payload->get('footer_pagination', false),
+            'footer_pagination' => $payload->getBoolean('footer_pagination'),
         ];
 
         // Preserve theme_css: this endpoint only carries PDF page-layout options.

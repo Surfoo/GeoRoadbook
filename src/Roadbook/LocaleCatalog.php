@@ -13,7 +13,7 @@ class LocaleCatalog
     private array $catalogs = [];
 
     public function __construct(
-        #[Autowire('%app.locales_dir%')]
+        #[Autowire(param: 'app.locales_dir')]
         private readonly string $localesDir,
     ) {
     }

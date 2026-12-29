@@ -19,7 +19,7 @@ class PurgeRoadbooksCommand extends Command
     private const int DEFAULT_RETENTION_DAYS = 30;
 
     public function __construct(
-        #[Autowire('%app.roadbook_dir%')]
+        #[Autowire(param: 'app.roadbook_dir')]
         private readonly string $roadbookDir,
     ) {
         parent::__construct();

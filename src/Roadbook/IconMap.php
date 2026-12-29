@@ -53,7 +53,7 @@ class IconMap
     private readonly array $attributeIcons;
 
     public function __construct(
-        #[Autowire('%app.icon_cache_dir%')]
+        #[Autowire(param: 'app.icon_cache_dir')]
         private readonly string $iconCacheDir,
         #[Autowire('%kernel.project_dir%/config/roadbook/attribute_icons.php')]
         string $attributeIconsFile,
