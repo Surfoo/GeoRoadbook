@@ -111,7 +111,27 @@
                                 <input class="form-check-input" type="radio" name="sort_by" id="sort3" value="difficulty">
                                 <label class="form-check-label small" for="sort3">By difficulty</label>
                             </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="sort_by" id="sort4" value="distance">
+                                <label class="form-check-label small" for="sort4">By distance</label>
+                            </div>
                         </div>
+                        <fieldset id="sort_origin" class="hidden mt-3" aria-describedby="sort_origin_help" disabled>
+                            <legend class="form-label form-label-mono">Starting point (decimal degrees)</legend>
+                            <div class="row g-2">
+                                <div class="col-sm-6">
+                                    <label class="form-label small" for="sort_latitude">Latitude</label>
+                                    <input type="number" class="form-control" name="sort_latitude" id="sort_latitude"
+                                           min="-90" max="90" step="any" placeholder="48.85837" required>
+                                </div>
+                                <div class="col-sm-6">
+                                    <label class="form-label small" for="sort_longitude">Longitude</label>
+                                    <input type="number" class="form-control" name="sort_longitude" id="sort_longitude"
+                                           min="-180" max="180" step="any" placeholder="2.29448" required>
+                                </div>
+                            </div>
+                            <div class="small text-secondary mt-1" id="sort_origin_help">Nearest first by straight-line distance. Use negative values for south and west.</div>
+                        </fieldset>
                     </div>
                 </div>
 

@@ -183,6 +183,20 @@ class GeoroadBookController extends AbstractController
             $sortBy = $this->availableSorts[0];
         }
 
+        $origin = null;
+        if ($sortBy === 'distance') {
+            $values    = $payload->all();
+            $latitude  = $values['sort_latitude']  ?? null;
+            $longitude = $values['sort_longitude'] ?? null;
+            if (!is_numeric($latitude) || abs((float) $latitude) > 90) {
+                return $this->json(['success' => false, 'message' => 'Enter a latitude between -90 and 90 degrees.']);
+            }
+            if (!is_numeric($longitude) || abs((float) $longitude) > 180) {
+                return $this->json(['success' => false, 'message' => 'Enter a longitude between -180 and 180 degrees.']);
+            }
+            $origin = ['latitude' => (float) $latitude, 'longitude' => (float) $longitude];
+        }
+
         $displayToc       = $bool($payload->get('toc'));
         $displayHint      = $bool($payload->get('hint'));
         $displayLogs      = $bool($payload->get('logs'));
@@ -216,7 +230,7 @@ class GeoroadBookController extends AbstractController
             'pagebreak'         => $bool($payload->get('pagebreak')),
         ];
 
-        $caches = $this->gpxParser->sort($this->gpxParser->parse($gpx), $sortBy);
+        $caches = $this->gpxParser->sort($this->gpxParser->parse($gpx), $sortBy, $origin);
 
         $user = $this->getUser();
         if ($user instanceof User && $user->getCredentials()) {
