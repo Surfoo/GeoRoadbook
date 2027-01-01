@@ -141,6 +141,39 @@ class GpxParserTest extends TestCase
         $this->assertSame(['Zebra', 'alpha', 'Émile'], $unsorted, 'document order preserved');
     }
 
+    public function testSortsByDistanceFromTheSelectedPoint(): void
+    {
+        $caches = $this->parser->parse(<<<'XML'
+            <gpx xmlns:groundspeak="http://www.groundspeak.com/cache/1/0/1">
+              <wpt lat="81" lon="179"><name>GCNORTH</name><groundspeak:cache/></wpt>
+              <wpt lat="80" lon="-179"><name>GCEAST</name><groundspeak:cache/></wpt>
+              <wpt lat="80" lon="179"><name>GCSTART</name><groundspeak:cache/></wpt>
+            </gpx>
+            XML);
+
+        // At 80° N, two degrees across the date line are closer than one degree north.
+        $sorted = $this->parser->sort($caches, 'distance', ['latitude' => 80.0, 'longitude' => 179.0]);
+        $this->assertSame(['GCSTART', 'GCEAST', 'GCNORTH'], array_column($sorted, 'code'));
+    }
+
+    public function testDistanceSortAcceptsZeroCoordinatesAndPreservesTies(): void
+    {
+        $caches = $this->parser->parse(<<<'XML'
+            <gpx xmlns:groundspeak="http://www.groundspeak.com/cache/1/0/1">
+              <wpt lat="0" lon="-90"><name>GCWEST</name><groundspeak:cache/></wpt>
+              <wpt lat="0" lon="90"><name>GCEAST</name><groundspeak:cache/></wpt>
+              <wpt lat="-0.5" lon="0"><name>GCNEAR</name><groundspeak:cache/></wpt>
+            </gpx>
+            XML);
+
+        $sorted = $this->parser->sort($caches, 'distance', ['latitude' => 0.0, 'longitude' => 0.0]);
+        $this->assertSame(['GCNEAR', 'GCWEST', 'GCEAST'], array_column($sorted, 'code'));
+
+        // From the North Pole, both equatorial caches are still equally far away.
+        $sorted = $this->parser->sort($caches, 'distance', ['latitude' => 90.0, 'longitude' => 90.0]);
+        $this->assertSame(['GCWEST', 'GCEAST', 'GCNEAR'], array_column($sorted, 'code'));
+    }
+
     private function gpxWithDescription(string $description): string
     {
         $escaped = htmlspecialchars($description, ENT_XML1);

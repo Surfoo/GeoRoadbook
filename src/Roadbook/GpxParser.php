@@ -65,17 +65,19 @@ class GpxParser
     }
 
     /**
-     * @param list<Geocache> $caches
+     * @param list<Geocache>                                $caches
+     * @param array{latitude: float, longitude: float}|null $origin
      *
      * @return list<Geocache>
      */
-    public function sort(array $caches, string $sortBy): array
+    public function sort(array $caches, string $sortBy, ?array $origin = null): array
     {
         $comparator = match ($sortBy) {
             'name'       => self::textComparator(static fn (Geocache $c) => $c->name),
             'owner'      => self::textComparator(static fn (Geocache $c) => $c->placedBy),
             'difficulty' => static fn (Geocache $a, Geocache $b) => (float) $a->difficulty <=> (float) $b->difficulty,
             'terrain'    => static fn (Geocache $a, Geocache $b) => (float) $a->terrain <=> (float) $b->terrain,
+            'distance'   => $origin !== null ? self::distanceComparator($caches, $origin['latitude'], $origin['longitude']) : null,
             default      => null,
         };
 
@@ -95,6 +97,28 @@ class GpxParser
         }
 
         return static fn (Geocache $a, Geocache $b) => strcasecmp((string) $key($a), (string) $key($b));
+    }
+
+    /**
+     * @param list<Geocache> $caches
+     */
+    private static function distanceComparator(array $caches, float $latitude, float $longitude): callable
+    {
+        // At the poles longitude has no effect, even with floating-point rounding.
+        $cosLat    = static fn (float $degrees) => abs($degrees) === 90.0 ? 0.0 : cos(deg2rad($degrees));
+        $cosOrigin = $cosLat($latitude);
+        $distances = new \WeakMap();
+
+        // The haversine increases with great-circle distance. Compute it once per cache.
+        foreach ($caches as $cache) {
+            $deltaLon = abs($cache->longitude - $longitude);
+            $sinLat   = sin(deg2rad($cache->latitude - $latitude) / 2);
+            $sinLon   = sin(deg2rad(min($deltaLon, 360 - $deltaLon)) / 2);
+
+            $distances[$cache] = $sinLat ** 2 + $cosOrigin * $cosLat($cache->latitude) * $sinLon ** 2;
+        }
+
+        return static fn (Geocache $a, Geocache $b) => $distances[$a] <=> $distances[$b];
     }
 
     /**

@@ -108,12 +108,20 @@ function initUploadForm() {
         }
     });
 
-    // Reveal sort radios only when sorting is enabled
     const sortCheckbox = document.getElementById('sort');
     const sortOptions = document.getElementById('sort_options');
-    sortCheckbox?.addEventListener('change', () => {
+    const sortOrigin = document.getElementById('sort_origin');
+    const selectedSort = () => sortCheckbox.checked ? form.elements.sort_by.value : '';
+    const updateSortOptions = () => {
         sortOptions.classList.toggle('hidden', !sortCheckbox.checked);
-    });
+        // Hidden coordinates must not block submission of other sorts.
+        const byDistance = selectedSort() === 'distance';
+        sortOrigin.classList.toggle('hidden', !byDistance);
+        sortOrigin.disabled = !byDistance;
+    };
+    sortCheckbox.addEventListener('change', updateSortOptions);
+    sortOptions.addEventListener('change', updateSortOptions);
+    updateSortOptions();
 
     // Advanced options
     const advancedToggle = document.getElementById('toggle_advanced');
@@ -172,11 +180,15 @@ function initUploadForm() {
             logs: checked('logs'),
             pagebreak: checked('pagebreak'),
             images: checked('images'),
-            sort_by: checked('sort') ? (form.querySelector('input[name="sort_by"]:checked')?.value ?? '') : '',
+            sort_by: selectedSort(),
             cover_title: document.getElementById('cover_title')?.value ?? '',
             cover_description: document.getElementById('cover_description')?.value ?? '',
             cover_image: coverImage,
         };
+        if (payload.sort_by === 'distance') {
+            payload.sort_latitude = document.getElementById('sort_latitude').valueAsNumber;
+            payload.sort_longitude = document.getElementById('sort_longitude').valueAsNumber;
+        }
 
         const originalLabel = createBtn.textContent;
         createBtn.disabled = true;
